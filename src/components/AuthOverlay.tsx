@@ -44,8 +44,21 @@ export default function AuthOverlay({ onLogin, onGuest, isLoading, errorMsg }: A
         </div>
 
         {errorMsg && (
-          <div className="mb-4 p-3 bg-strawberry-light text-strawberry-dark text-xs font-semibold rounded-xl border border-strawberry-pink text-center">
-            {errorMsg}
+          <div className="mb-4 p-3.5 bg-strawberry-light text-strawberry-dark text-xs font-semibold rounded-xl border border-strawberry-pink text-left flex flex-col gap-2">
+            <span className="font-extrabold text-center block">⚠️ {errorMsg}</span>
+            {errorMsg.toLowerCase().includes("operation-not-allowed") && (
+              <div className="mt-1.5 p-2.5 bg-white/80 rounded-lg text-[11px] font-sans text-matcha-dark leading-relaxed space-y-1">
+                <p className="font-extrabold text-strawberry-dark">How to resolve this in Firebase:</p>
+                <ol className="list-decimal list-inside space-y-1">
+                  <li>Go to your <a href="https://console.firebase.google.com/" target="_blank" rel="noopener noreferrer" className="underline font-bold hover:text-strawberry-dark inline-flex items-center gap-0.5">Firebase Console</a>.</li>
+                  <li>Navigate to <span className="font-bold">Build &gt; Authentication</span> in the sidebar.</li>
+                  <li>Select the <span className="font-bold">Sign-in method</span> tab at the top.</li>
+                  <li>Click <span className="font-bold">Add new provider</span> and select <span className="font-bold">Email/Password</span>.</li>
+                  <li>Enable the switch and click <span className="font-bold">Save</span>!</li>
+                </ol>
+                <p className="text-[10px] mt-1.5 text-matcha-medium italic">Or click "Play as Guest" on the right to start playing instantly.</p>
+              </div>
+            )}
           </div>
         )}
 

@@ -24,7 +24,9 @@ import firebaseConfig from "../firebase-applet-config.json";
 // Initialize Firebase App
 const fbApp = initializeApp(firebaseConfig);
 const fbAuth = getAuth(fbApp);
-const db = getFirestore(fbApp, firebaseConfig.firestoreDatabaseId);
+const db = firebaseConfig.firestoreDatabaseId && firebaseConfig.firestoreDatabaseId !== "(default)"
+  ? getFirestore(fbApp, firebaseConfig.firestoreDatabaseId)
+  : getFirestore(fbApp);
 
 const LOCAL_STORAGE_KEY = "dsmind-local-progress";
 const DEFAULT_STATS: UserDataStore = {

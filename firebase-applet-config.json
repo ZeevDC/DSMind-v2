@@ -1,11 +1,11 @@
 {
-  "projectId": "gen-lang-client-0914308649",
-  "appId": "1:552172794808:web:dec80314b3f54f7835d54d",
-  "apiKey": "AIzaSyDbQ-aJwJSqhNm-sVKhn4iogfcpZnJzXpc",
-  "authDomain": "gen-lang-client-0914308649.firebaseapp.com",
-  "firestoreDatabaseId": "ai-studio-dsmind-7cccef98-c08b-46a4-8fe1-69f38ba6b1c4",
-  "storageBucket": "gen-lang-client-0914308649.firebasestorage.app",
-  "messagingSenderId": "552172794808",
-  "measurementId": "",
-  "oAuthClientId": "552172794808-7j1cssthlaadilu0jpnitn09nkdp46e9.apps.googleusercontent.com"
+  "projectId": "dsmind-v2",
+  "appId": "1:966458399286:web:fe6ae965d6abaa23739697",
+  "apiKey": "AIzaSyAqEyfXrRcNP76dVFZrjLCUPUEITQ90CfA",
+  "authDomain": "dsmind-v2.firebaseapp.com",
+  "firestoreDatabaseId": "(default)",
+  "storageBucket": "dsmind-v2.firebasestorage.app",
+  "messagingSenderId": "966458399286",
+  "measurementId": "G-T1STFP5HZN",
+  "oAuthClientId": ""
 }
