@@ -242,39 +242,72 @@ export default function App() {
       if (customKey && customKey.trim() !== "") {
         try {
           // Direct client-side API fallback (essential for static deployments like GitHub Pages)
+          const genders = ["male", "female", "non-binary"];
           const ages = [
-            "a 6-year-old child",
-            "a 17-year-old adolescent",
-            "a 24-year-old graduate student",
-            "a 42-year-old worker",
-            "a 71-year-old retiree"
+            "a 7-year-old", "a 10-year-old", "a 15-year-old", "a 17-year-old",
+            "a 19-year-old college student", "a 24-year-old graduate student", "a 29-year-old software engineer",
+            "a 34-year-old schoolteacher", "a 42-year-old military veteran", "a 47-year-old construction worker",
+            "a 53-year-old corporate executive", "a 68-year-old retired pilot", "a 76-year-old grandmother", "an 83-year-old nursing home resident"
           ];
           const environments = [
-            "an outpatient therapy group",
-            "an emergency room intake",
-            "a primary care office",
-            "an inpatient psychiatric unit"
+            "the psychiatric consultation-liaison service", "a busy suburban emergency department",
+            "an outpatient community mental health center", "a primary care family clinic",
+            "a university counseling center", "an inpatient psychiatric unit", "a forensic assessment suite",
+            "a geriatric memory care facility", "a private outpatient psychotherapy practice", "an adolescent intensive outpatient program"
           ];
-          const qualifiers = [
-            "atypical behaviors",
-            "sudden symptom increase",
-            "complex stressors",
-            "severe routine impairment"
+          const somaticFindings = [
+            "Vitals are: T 98.6°F, BP 120/80 mmHg, HR 72 bpm. Routine CBC, BMP, and TSH are within reference limits.",
+            "Physical exam shows mild sinus tachycardia (HR 102 bpm) and diaphoresis, but other vital signs and routine labs are unremarkable.",
+            "Blood pressure is 142/90 mmHg; comprehensive metabolic panel and thyroid-stimulating hormone levels are normal.",
+            "Laboratory testing shows slightly elevated liver transaminases (AST/ALT), but general neurological exam is fully non-focal.",
+            "Vitals show BP 118/76 mmHg, HR 68 bpm. Electrocardiogram (ECG) is normal. Urine toxicology panel is negative.",
+            "Pupils are equal and reactive; muscle tone and reflexes are symmetric. Serum drug screen is negative.",
+            "Vitals show BP 136/84 mmHg, HR 88 bpm. Neurological exam is unremarkable. Fasting glucose and lipid panels are ordered."
+          ];
+          const mseDetails = [
+            "On mental status examination, speech is of normal rate and volume; affect is congruous but restricted; thought process is linear.",
+            "Mental status exam reveals rapid, pressured speech and tangential thought organization; affect is expansive and labile.",
+            "Mental status exam shows flat affect and poverty of speech; the patient makes poor eye contact and demonstrates psychomotor slowing.",
+            "Mental status exam reveals anxious, hyper-alert behavior with frequent scanning of the room; thought content is preoccupied but non-delusional.",
+            "Mental status exam demonstrates cooperative attitude, euthymic mood, and intact abstract reasoning, but with notable somatic preoccupation.",
+            "On mental status exam, the patient is highly irritable, defensive, and demonstrates flight of ideas; level of insight is poor."
+          ];
+          const promptFoci = [
+            {
+              type: "diagnosis",
+              instruction: "The question MUST ask for the most likely diagnosis. The options must be four different diagnostic entries (or specifiers) that represent high-yield differential diagnoses for this category."
+            },
+            {
+              type: "next_step",
+              instruction: "The question MUST ask for the 'most appropriate next step in management' or 'most appropriate diagnostic step' (e.g., initiating a specific medication, ordering further labs to rule out medical mimics, starting CBT or family therapy). The correct option must be the gold-standard, evidence-based next step."
+            },
+            {
+              type: "treatment",
+              instruction: "The question MUST ask for the 'most appropriate treatment choice' or 'first-line pharmacotherapy' (e.g., SSRIs, lithium, atypical antipsychotics, or specific psychotherapies like DBT or exposure response prevention). The incorrect options should represent secondary, contraindicated, or look-alike therapies."
+            },
+            {
+              type: "distinction",
+              instruction: "The question MUST focus on identifying the key criterion, timeline, or symptom that distinguishes this diagnosis from another close clinical mimic in the DSM-5. The options should represent these distinguishing features."
+            }
           ];
 
           const rAge = ages[Math.floor(Math.random() * ages.length)];
+          const rGender = genders[Math.floor(Math.random() * genders.length)];
           const rEnv = environments[Math.floor(Math.random() * environments.length)];
-          const rQual = qualifiers[Math.floor(Math.random() * qualifiers.length)];
+          const rSomatic = somaticFindings[Math.floor(Math.random() * somaticFindings.length)];
+          const rMse = mseDetails[Math.floor(Math.random() * mseDetails.length)];
+          const rFocus = promptFoci[Math.floor(Math.random() * promptFoci.length)];
+          const uniqueSeed = Math.random().toString(36).substring(2, 9) + Date.now();
 
           let systemPersona = "";
           if (engine === "gpt") {
-            systemPersona = "You are a simulated GPT-4o expert AI persona. You craft highly structured, rigorous, clear, and extremely accurate clinical scenarios with an emphasis on strict DSM-5-TR diagnostic codes, precise timelines, and classic textbook presentations.";
+            systemPersona = "You are a simulated GPT-4o expert AI persona. You craft highly structured, rigorous, clear, and extremely accurate clinical scenarios with an emphasis on strict DSM-5-TR diagnostic codes, precise timelines, physical findings, and classic textbook presentations.";
           } else if (engine === "claude") {
-            systemPersona = "You are a simulated Claude 3.5 Sonnet expert AI persona. You generate incredibly rich, deep, nuanced, and detailed clinical vignettes with detailed social histories, delicate patient presentations, and multi-layered, thoughtful explanations exploring diagnostic nuances.";
+            systemPersona = "You are a simulated Claude 3.5 Sonnet expert AI persona. You generate incredibly rich, deep, nuanced, and detailed clinical vignettes with detailed social histories, delicate patient presentations, lab works, and multi-layered, thoughtful explanations exploring diagnostic nuances.";
           } else if (engine === "llama") {
-            systemPersona = "You are a simulated Llama 3.1 expert AI persona. Your style is highly analytical, concise, direct, and structured. You map diagnostic findings using clean, logical, bulleted or highly structured explanations, sifting through differentials with straightforward criteria mapping.";
+            systemPersona = "You are a simulated Llama 3.1 expert AI persona. Your style is highly analytical, concise, direct, and structured. You map diagnostic findings using clean, logical, bulleted or highly structured explanations, sifting through differentials with straightforward criteria mapping and physical/lab findings.";
           } else {
-            systemPersona = "You are a professional psychiatric board examiner crafting high-yield clinical board vignette questions for medical residents preparing for their DSM-5 licensing reviews.";
+            systemPersona = "You are a professional psychiatric board examiner crafting high-yield, complex clinical board vignette questions (e.g., USMLE Step 2/3 or ABPN boards) for medical residents preparing for their licensing reviews.";
           }
 
           let difficultyInstruction = "";
@@ -301,18 +334,28 @@ export default function App() {
             }
           }
 
-          const promptText = `Generate a highly realistic multiple-choice clinical board exam vignette for the DSM-5 category: "${focusArea}".
-The patient should be ${rAge} presenting in ${rEnv} with ${rQual}.
+          const promptText = `Generate a unique, highly realistic, premium psychiatric board exam question (e.g., USMLE Step 2/3 or ABPN style) for the DSM-5 category: "${focusArea}".
+The question must use this specific, randomized clinical scenario and patient parameters to ensure absolute uniqueness:
+- Patient: ${rAge} ${rGender}
+- Encounter Setting: ${rEnv}
+- Physical & Somatic / Laboratory findings: ${rSomatic}
+- Mental Status Examination (MSE) highlights: ${rMse}
+- Session Unique Token: ${uniqueSeed}
+
 ${difficultyInstruction}
-Ensure the explanation contains high-yield criteria mapping for the DSM-5 according to the style requested.
+
+Board Exam Question Focus Instruction:
+${rFocus.instruction}
+
+The clinical vignette text MUST read like a real, professionally written clinical case from a board review manual. It must contain the selected patient demographics, physical/somatic/lab details, and MSE findings, while carefully incorporating precise diagnostic timelines and criteria for "${focusArea}".
 
 You MUST respond strictly with a valid JSON object matching this schema structure:
 {
   "category": "The specific DSM-5 chapter or disorder title.",
-  "vignette": "The full, rich clinical vignette text including presentation, history, symptoms, and duration.",
+  "vignette": "The full, rich clinical vignette text containing presentation, somatic/lab findings, and MSE details.",
   "options": ["Option A", "Option B", "Option C", "Option D"],
   "correctIndex": 0,
-  "explanation": "A detailed breakdown explaining why the correct option fits the criteria and why other distractors are less appropriate."
+  "explanation": "A highly detailed, criteria-by-criteria, high-yield clinical breakdown explaining why the correct option is correct and why each distractor is incorrect."
 }`;
 
           const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${customKey.trim()}`;
