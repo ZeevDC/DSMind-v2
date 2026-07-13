@@ -43,6 +43,8 @@ export default function App() {
 
   const [stats, setStats] = useState<UserDataStore>(DEFAULT_STATS);
   const [currentFocus, setCurrentFocus] = useState("any random DSM-5 disorder chapter");
+  const [currentEngine, setCurrentEngine] = useState("gemini");
+  const [currentDifficulty, setCurrentDifficulty] = useState("medium");
   const [caseData, setCaseData] = useState<CaseData | null>(null);
   const [isCaseLoading, setIsCaseLoading] = useState(false);
   const [apiState, setApiState] = useState<"pending" | "connected" | "failed">("pending");
@@ -205,14 +207,14 @@ export default function App() {
   };
 
   // Clinical Case Generation & Setup
-  const fetchNextAICase = async (focusArea = currentFocus) => {
+  const fetchNextAICase = async (focusArea = currentFocus, engine = currentEngine, difficulty = currentDifficulty) => {
     setIsCaseLoading(true);
 
     try {
       const res = await fetch("/api/gemini/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ focus: focusArea })
+        body: JSON.stringify({ focus: focusArea, engine, difficulty })
       });
       if (!res.ok) throw new Error("API failure status");
       const data = await res.json();
@@ -272,14 +274,24 @@ export default function App() {
   // Automatically fetch first case when user is authorized
   useEffect(() => {
     if (currentUser || isGuestMode) {
-      fetchNextAICase(currentFocus);
+      fetchNextAICase(currentFocus, currentEngine, currentDifficulty);
     }
   }, [currentUser, isGuestMode]);
 
   // Focus Category change handler
   const handleFocusChange = (newFocus: string) => {
     setCurrentFocus(newFocus);
-    fetchNextAICase(newFocus);
+    fetchNextAICase(newFocus, currentEngine, currentDifficulty);
+  };
+
+  const handleEngineChange = (newEngine: string) => {
+    setCurrentEngine(newEngine);
+    fetchNextAICase(currentFocus, newEngine, currentDifficulty);
+  };
+
+  const handleDifficultyChange = (newDifficulty: string) => {
+    setCurrentDifficulty(newDifficulty);
+    fetchNextAICase(currentFocus, currentEngine, newDifficulty);
   };
 
   const hasAuthorizedAccess = currentUser || isGuestMode;
@@ -361,6 +373,10 @@ export default function App() {
             <ConfigTray 
               currentFocus={currentFocus}
               onFocusChange={handleFocusChange}
+              currentEngine={currentEngine}
+              onEngineChange={handleEngineChange}
+              currentDifficulty={currentDifficulty}
+              onDifficultyChange={handleDifficultyChange}
               isLoading={isCaseLoading}
             />
 
