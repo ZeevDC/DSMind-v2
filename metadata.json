@@ -1,0 +1,6 @@
+{
+  "name": "DSMind",
+  "description": "Endless Cloud-Gamified DSM-5 Board Review and diagnostic suite",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
