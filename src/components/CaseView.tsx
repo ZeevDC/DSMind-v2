@@ -50,7 +50,7 @@ export default function CaseView({ caseData, apiState, isLoading, onConfirmAnswe
   };
 
   return (
-    <div className="flex-grow p-6 flex flex-col gap-4">
+    <div className="flex-grow p-4 sm:p-5 md:p-6 flex flex-col gap-3 sm:gap-4">
       {/* API connection status badge */}
       <div className="flex items-center justify-between gap-4">
         {apiState === "pending" && (
@@ -81,7 +81,7 @@ export default function CaseView({ caseData, apiState, isLoading, onConfirmAnswe
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className={`p-3.5 rounded-xl font-display font-black text-center text-sm border flex items-center justify-center gap-2 ${
+            className={`p-3 sm:p-3.5 rounded-xl font-display font-black text-center text-xs sm:text-sm border flex items-center justify-center gap-2 ${
               tickerMessage.isCorrect 
                 ? "bg-emerald-50 text-emerald-800 border-emerald-200" 
                 : "bg-strawberry-light text-strawberry-dark border-strawberry-pink"
@@ -99,19 +99,19 @@ export default function CaseView({ caseData, apiState, isLoading, onConfirmAnswe
 
       {/* Loading overlay spinner */}
       {isLoading ? (
-        <div id="loading-spinner" className="flex-grow py-20 flex flex-col items-center justify-center gap-3">
-          <div className="w-12 h-12 border-4 border-strawberry-pink border-t-matcha-dark rounded-full animate-spin" />
-          <p className="color-matcha-dark font-display font-bold text-sm">
+        <div id="loading-spinner" className="flex-grow py-16 sm:py-20 flex flex-col items-center justify-center gap-3">
+          <div className="w-10 h-10 sm:w-12 sm:h-12 border-4 border-strawberry-pink border-t-matcha-dark rounded-full animate-spin" />
+          <p className="color-matcha-dark font-display font-bold text-xs sm:text-sm">
             Sifting database modules...
           </p>
         </div>
       ) : (
-        <div id="interactive-quiz-workspace" className="flex flex-col gap-4">
+        <div id="interactive-quiz-workspace" className="flex flex-col gap-3 sm:gap-4">
           {caseData ? (
             <>
               {/* Category Badge */}
               <div>
-                <span id="question-category" className="inline-block bg-matcha-light text-matcha-dark px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide">
+                <span id="question-category" className="inline-block bg-matcha-light text-matcha-dark px-2.5 py-1 rounded-full text-[10px] sm:text-xs font-extrabold uppercase tracking-wide">
                   {caseData.category}
                 </span>
               </div>
@@ -119,13 +119,13 @@ export default function CaseView({ caseData, apiState, isLoading, onConfirmAnswe
               {/* Clinical Vignette Card */}
               <div 
                 id="question-vignette" 
-                className="bg-white p-5 border-l-5 border-strawberry-dark rounded-r-xl shadow-xs text-text-dark font-sans leading-relaxed text-sm md:text-base font-medium"
+                className="bg-white p-4 sm:p-5 border-l-4 sm:border-l-5 border-strawberry-dark rounded-r-xl shadow-xs text-text-dark font-sans leading-relaxed text-xs sm:text-sm md:text-base font-medium"
               >
                 {caseData.vignette}
               </div>
 
               {/* Multiple Choice Options List */}
-              <div id="options-box" className="grid grid-cols-1 gap-3 my-2">
+              <div id="options-box" className="grid grid-cols-1 gap-2 sm:gap-3 my-1 sm:my-2">
                 {caseData.options.map((option, idx) => {
                   const letter = String.fromCharCode(65 + idx);
                   const isSelected = selectedIdx === idx;
@@ -149,25 +149,25 @@ export default function CaseView({ caseData, apiState, isLoading, onConfirmAnswe
                       key={idx}
                       whileHover={!hasEvaluated ? { scale: 1.005 } : {}}
                       onClick={() => handleSelect(idx)}
-                      className={`option-item border-2 rounded-xl p-4 flex items-center gap-3.5 cursor-pointer transition-all ${optionStyle}`}
+                      className={`option-item border-2 rounded-xl p-3 sm:p-4 flex items-center gap-2.5 sm:gap-3.5 cursor-pointer transition-all ${optionStyle}`}
                     >
-                      <span className="option-prefix font-display font-extrabold text-xs w-7 h-7 shrink-0 rounded-full bg-matcha-bg flex items-center justify-center border border-matcha-light/20">
+                      <span className="option-prefix font-display font-extrabold text-[10px] sm:text-xs w-6 h-6 sm:w-7 sm:h-7 shrink-0 rounded-full bg-matcha-bg flex items-center justify-center border border-matcha-light/20">
                         {letter}
                       </span>
-                      <span className="text-sm md:text-base font-semibold">{option}</span>
+                      <span className="text-xs sm:text-sm md:text-base font-semibold">{option}</span>
                     </motion.div>
                   );
                 })}
               </div>
 
               {/* Actions Button */}
-              <div className="flex justify-end pt-2">
+              <div className="flex justify-end pt-1 sm:pt-2">
                 {!hasEvaluated ? (
                   <button 
                     id="submit-btn"
                     onClick={handleConfirm}
                     disabled={selectedIdx === null}
-                    className="btn btn-primary bg-matcha-dark text-cream font-display font-bold py-3 px-6 rounded-xl text-sm cursor-pointer disabled:bg-gray-300 disabled:cursor-not-allowed hover:bg-matcha-medium transition-all shadow-sm flex items-center gap-2"
+                    className="btn btn-primary bg-matcha-dark text-cream font-display font-bold py-2.5 sm:py-3 px-5 sm:px-6 rounded-xl text-xs sm:text-sm cursor-pointer disabled:bg-gray-300 disabled:cursor-not-allowed hover:bg-matcha-medium transition-all shadow-sm flex items-center gap-1.5 sm:gap-2"
                   >
                     <CheckCircle className="w-4 h-4" />
                     <span>Confirm Response</span>
@@ -176,7 +176,7 @@ export default function CaseView({ caseData, apiState, isLoading, onConfirmAnswe
                   <button 
                     id="next-btn"
                     onClick={handleNext}
-                    className="btn btn-primary bg-matcha-dark text-cream font-display font-bold py-3 px-6 rounded-xl text-sm cursor-pointer hover:bg-matcha-medium transition-all shadow-sm flex items-center gap-2 animate-bounce"
+                    className="btn btn-primary bg-matcha-dark text-cream font-display font-bold py-2.5 sm:py-3 px-5 sm:px-6 rounded-xl text-xs sm:text-sm cursor-pointer hover:bg-matcha-medium transition-all shadow-sm flex items-center gap-1.5 sm:gap-2 animate-bounce"
                   >
                     <span>Next Board Item</span>
                     <Play className="w-4 h-4 fill-cream" />
@@ -191,13 +191,13 @@ export default function CaseView({ caseData, apiState, isLoading, onConfirmAnswe
                     id="explanation-box"
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="mt-4 p-5 bg-[#FAF4EB] border-2 border-dashed border-matcha-medium rounded-2xl flex flex-col gap-2"
+                    className="mt-3 sm:mt-4 p-4 sm:p-5 bg-[#FAF4EB] border-2 border-dashed border-matcha-medium rounded-2xl flex flex-col gap-1.5 sm:gap-2"
                   >
-                    <h3 className="font-display font-black text-sm text-matcha-dark tracking-wide flex items-center gap-1.5 uppercase">
+                    <h3 className="font-display font-black text-xs sm:text-sm text-matcha-dark tracking-wide flex items-center gap-1.5 uppercase">
                       <HelpCircle className="w-4 h-4 text-strawberry-dark" />
                       <span>🍵 High-Yield Diagnostic Breakdown</span>
                     </h3>
-                    <p id="explanation-content" className="text-xs md:text-sm text-text-dark font-sans leading-relaxed">
+                    <p id="explanation-content" className="text-xs sm:text-sm text-text-dark font-sans leading-relaxed">
                       {caseData.explanation}
                     </p>
                   </motion.div>

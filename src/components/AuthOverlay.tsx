@@ -23,13 +23,13 @@ export default function AuthOverlay({ onLogin, onGuest, isLoading, errorMsg }: A
   return (
     <div 
       id="auth-shield" 
-      className="absolute inset-0 bg-cream/95 backdrop-blur-md z-50 flex flex-col justify-center items-center p-6"
+      className="absolute inset-0 bg-cream/95 backdrop-blur-md z-50 flex flex-col justify-start sm:justify-center items-center p-3 sm:p-6 overflow-y-auto"
     >
       <motion.div 
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="w-full max-w-md bg-white p-8 rounded-3xl border-4 border-strawberry-pink shadow-lg flex flex-col"
+        className="w-full max-w-md bg-white p-5 sm:p-8 rounded-3xl border-4 border-strawberry-pink shadow-lg flex flex-col my-auto"
       >
         <div className="flex flex-col items-center mb-6">
           <div className="w-16 h-16 bg-matcha-dark text-cream rounded-2xl flex items-center justify-center mb-3 shadow-md">

@@ -46,6 +46,21 @@ app.post("/api/gemini/generate", async (req, res) => {
     const selectedEngine = engine || "gemini";
     const selectedDifficulty = difficulty || "medium";
 
+    const userApiKey = req.headers["x-gemini-key"] as string;
+    let ai: GoogleGenAI;
+    if (userApiKey && userApiKey.trim() !== "") {
+      ai = new GoogleGenAI({
+        apiKey: userApiKey.trim(),
+        httpOptions: {
+          headers: {
+            "User-Agent": "aistudio-build",
+          },
+        },
+      });
+    } else {
+      ai = getGeminiClient();
+    }
+
     // Standard clinical demographic variation to keep questions unique and interesting
     const ages = [
       "a 6-year-old child",
@@ -114,7 +129,6 @@ app.post("/api/gemini/generate", async (req, res) => {
       }
     }
 
-    const ai = getGeminiClient();
 
     let response = null;
     let success = false;

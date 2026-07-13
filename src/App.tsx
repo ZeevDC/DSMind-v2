@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Brain, Sparkles, Award } from "lucide-react";
+import { Brain, Sparkles, Award, Key } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { initializeApp } from "firebase/app";
 import { 
@@ -18,6 +18,7 @@ import AuthOverlay from "./components/AuthOverlay";
 import RpgDashboard from "./components/RpgDashboard";
 import ConfigTray from "./components/ConfigTray";
 import CaseView from "./components/CaseView";
+import ApiKeyModal from "./components/ApiKeyModal";
 import firebaseConfig from "../firebase-applet-config.json";
 
 // Initialize Firebase App
@@ -48,6 +49,10 @@ export default function App() {
   const [caseData, setCaseData] = useState<CaseData | null>(null);
   const [isCaseLoading, setIsCaseLoading] = useState(false);
   const [apiState, setApiState] = useState<"pending" | "connected" | "failed">("pending");
+  const [customGeminiKey, setCustomGeminiKey] = useState(() => {
+    return localStorage.getItem("dsmind-custom-gemini-key") || "";
+  });
+  const [isKeyModalOpen, setIsKeyModalOpen] = useState(false);
 
   // In-app celebration overlay states
   const [showLevelUp, setShowLevelUp] = useState(false);
@@ -207,13 +212,23 @@ export default function App() {
   };
 
   // Clinical Case Generation & Setup
-  const fetchNextAICase = async (focusArea = currentFocus, engine = currentEngine, difficulty = currentDifficulty) => {
+  const fetchNextAICase = async (
+    focusArea = currentFocus, 
+    engine = currentEngine, 
+    difficulty = currentDifficulty,
+    customKey = customGeminiKey
+  ) => {
     setIsCaseLoading(true);
 
     try {
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (customKey && customKey.trim() !== "") {
+        headers["x-gemini-key"] = customKey.trim();
+      }
+
       const res = await fetch("/api/gemini/generate", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify({ focus: focusArea, engine, difficulty })
       });
       if (!res.ok) throw new Error("API failure status");
@@ -294,11 +309,21 @@ export default function App() {
     fetchNextAICase(currentFocus, currentEngine, newDifficulty);
   };
 
+  const handleSaveCustomKey = (newKey: string) => {
+    setCustomGeminiKey(newKey);
+    if (newKey) {
+      localStorage.setItem("dsmind-custom-gemini-key", newKey);
+    } else {
+      localStorage.removeItem("dsmind-custom-gemini-key");
+    }
+    fetchNextAICase(currentFocus, currentEngine, currentDifficulty, newKey);
+  };
+
   const hasAuthorizedAccess = currentUser || isGuestMode;
 
   return (
-    <div className="min-h-screen bg-matcha-bg text-text-dark flex items-center justify-center p-4 md:p-8 selection:bg-strawberry-pink selection:text-strawberry-dark">
-      <div className="w-full max-w-4xl bg-cream rounded-[2rem] shadow-2xl border-4 border-strawberry-pink overflow-hidden flex flex-col relative min-h-[600px]">
+    <div className="min-h-screen bg-matcha-bg text-text-dark flex items-center justify-center p-2 sm:p-4 md:p-6 lg:p-8 selection:bg-strawberry-pink selection:text-strawberry-dark">
+      <div className="w-full max-w-4xl bg-cream rounded-2xl sm:rounded-[2rem] shadow-2xl border-4 border-strawberry-pink overflow-hidden flex flex-col relative min-h-[500px] sm:min-h-[600px]">
         
         {/* Auth shield overlay if not signed in or guest */}
         {!hasAuthorizedAccess && (
@@ -318,26 +343,26 @@ export default function App() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setShowLevelUp(false)}
-              className="absolute inset-0 bg-matcha-dark/70 backdrop-blur-sm z-50 flex items-center justify-center p-6"
+              className="absolute inset-0 bg-matcha-dark/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 sm:p-6"
             >
               <motion.div 
                 initial={{ scale: 0.9, y: 20 }}
                 animate={{ scale: 1, y: 0 }}
                 exit={{ scale: 0.9, y: 20 }}
-                className="bg-white p-8 rounded-3xl border-4 border-strawberry-pink shadow-2xl max-w-sm w-full text-center flex flex-col items-center gap-4"
+                className="bg-white p-6 sm:p-8 rounded-3xl border-4 border-strawberry-pink shadow-2xl max-w-sm w-full text-center flex flex-col items-center gap-3 sm:gap-4"
               >
-                <div className="w-20 h-20 bg-strawberry-light text-strawberry-dark rounded-full flex items-center justify-center animate-bounce shadow-inner">
-                  <Award className="w-12 h-12" />
+                <div className="w-16 h-16 sm:w-20 sm:h-20 bg-strawberry-light text-strawberry-dark rounded-full flex items-center justify-center animate-bounce shadow-inner">
+                  <Award className="w-10 h-10 sm:w-12 sm:h-12" />
                 </div>
-                <h2 className="font-display font-black text-3xl text-matcha-dark">
+                <h2 className="font-display font-black text-2xl sm:text-3xl text-matcha-dark">
                   LEVEL UP!
                 </h2>
-                <p className="text-sm font-semibold text-matcha-medium leading-relaxed">
+                <p className="text-xs sm:text-sm font-semibold text-matcha-medium leading-relaxed">
                   Excellent clinical diagnostics! You've advanced to <span className="text-strawberry-dark font-extrabold">Level {leveledUpTo}</span>.
                 </p>
                 <button 
                   onClick={() => setShowLevelUp(false)}
-                  className="w-full mt-2 bg-matcha-dark hover:bg-matcha-medium text-cream py-3 rounded-xl font-display font-bold transition-all shadow-sm"
+                  className="w-full mt-1 sm:mt-2 bg-matcha-dark hover:bg-matcha-medium text-cream py-2.5 sm:py-3 rounded-xl font-display font-bold transition-all shadow-sm text-xs sm:text-sm"
                 >
                   Continue Review
                 </button>
@@ -346,8 +371,33 @@ export default function App() {
           )}
         </AnimatePresence>
 
+        {/* ApiKeyModal overlay */}
+        <ApiKeyModal
+          isOpen={isKeyModalOpen}
+          onClose={() => setIsKeyModalOpen(false)}
+          savedKey={customGeminiKey}
+          onSaveKey={handleSaveCustomKey}
+        />
+
         {/* App Header */}
-        <header className="bg-matcha-dark text-cream p-6 text-center border-bottom border-4 border-strawberry-pink relative flex flex-col items-center gap-1.5">
+        <header className="bg-matcha-dark text-cream p-4 sm:p-6 text-center border-bottom border-4 border-strawberry-pink relative flex flex-col items-center gap-1 sm:gap-1.5">
+          {hasAuthorizedAccess && (
+            <button
+              id="open-api-key-config"
+              onClick={() => setIsKeyModalOpen(true)}
+              className="absolute top-3 right-3 sm:top-4 sm:right-4 bg-matcha-medium/40 hover:bg-[#FAF4EB] hover:text-matcha-dark border border-matcha-light/20 text-cream px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl text-[10px] sm:text-xs font-bold transition-all flex items-center gap-1 sm:gap-1.5 cursor-pointer"
+              title="Configure Custom Gemini API Key"
+            >
+              <Key className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-strawberry-pink" />
+              <span className="hidden sm:inline">Gemini Key</span>
+              {customGeminiKey ? (
+                <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 animate-pulse" />
+              ) : (
+                <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-amber-400" />
+              )}
+            </button>
+          )}
+
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 bg-strawberry-pink text-matcha-dark rounded-lg flex items-center justify-center shadow-xs">
               <Brain className="w-5 h-5" />
