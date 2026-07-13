@@ -236,9 +236,114 @@ export default function App() {
       setCaseData(data);
       setApiState("connected");
     } catch (err) {
-      console.warn("Backend API not reachable. Using offline local quiz bank...", err);
-      setApiState("failed");
-      fallbackToLocalQuestion(focusArea);
+      console.warn("Backend API not reachable. Checking for custom client key...", err);
+      if (customKey && customKey.trim() !== "") {
+        try {
+          // Direct client-side API fallback (essential for static deployments like GitHub Pages)
+          const ages = [
+            "a 6-year-old child",
+            "a 17-year-old adolescent",
+            "a 24-year-old graduate student",
+            "a 42-year-old worker",
+            "a 71-year-old retiree"
+          ];
+          const environments = [
+            "an outpatient therapy group",
+            "an emergency room intake",
+            "a primary care office",
+            "an inpatient psychiatric unit"
+          ];
+          const qualifiers = [
+            "atypical behaviors",
+            "sudden symptom increase",
+            "complex stressors",
+            "severe routine impairment"
+          ];
+
+          const rAge = ages[Math.floor(Math.random() * ages.length)];
+          const rEnv = environments[Math.floor(Math.random() * environments.length)];
+          const rQual = qualifiers[Math.floor(Math.random() * qualifiers.length)];
+
+          let systemPersona = "";
+          if (engine === "gpt") {
+            systemPersona = "You are a simulated GPT-4o expert AI persona. You craft highly structured, rigorous, clear, and extremely accurate clinical scenarios with an emphasis on strict DSM-5-TR diagnostic codes, precise timelines, and classic textbook presentations.";
+          } else if (engine === "claude") {
+            systemPersona = "You are a simulated Claude 3.5 Sonnet expert AI persona. You generate incredibly rich, deep, nuanced, and detailed clinical vignettes with detailed social histories, delicate patient presentations, and multi-layered, thoughtful explanations exploring diagnostic nuances.";
+          } else if (engine === "llama") {
+            systemPersona = "You are a simulated Llama 3.1 expert AI persona. Your style is highly analytical, concise, direct, and structured. You map diagnostic findings using clean, logical, bulleted or highly structured explanations, sifting through differentials with straightforward criteria mapping.";
+          } else {
+            systemPersona = "You are a professional psychiatric board examiner crafting high-yield clinical board vignette questions for medical residents preparing for their DSM-5 licensing reviews.";
+          }
+
+          let difficultyInstruction = "";
+          if (difficulty === "easy") {
+            difficultyInstruction = `Ensure the clinical vignette is straightforward, matching clear and basic diagnostic criteria for the target disorder. The 4 options should be distinct, clear diagnoses from different chapters, making identification easy and focused solely on core DSM-5 diagnostic criteria.`;
+          } else if (difficulty === "medium") {
+            difficultyInstruction = `Ensure the clinical vignette includes realistic specifiers (such as severity level, mild/moderate/severe, or specifiers like 'with rapid cycling', 'with atypical features', 'with seasonal pattern'). The 4 options must include similar disorders or different specifiers of the same diagnosis to challenge the user's precision.`;
+          } else if (difficulty === "hard") {
+            const roll = Math.random() < 0.25;
+            if (roll) {
+              difficultyInstruction = `Create a highly complex diagnostic scenario where the patient subtly does NOT meet full DSM-5 criteria (for example, the symptoms are 1 day too short, or lack exactly one required core symptom). The 4 options MUST include 'No DSM-5 Diagnosis / Criteria Not Fully Met' or 'Does not meet full criteria / No diagnosis', and this MUST be the correctIndex (the correct answer). The explanation should clearly map out exactly why the criteria was not met.`;
+            } else {
+              difficultyInstruction = `Create a complex, multi-layered clinical presentation with co-morbidities or overlapping symptoms, requiring a highly challenging differential diagnosis. The 4 options should represent subtle differential choices, with options that are easily confused, requiring deep mastery of diagnostic hierarchies.`;
+            }
+          } else {
+            const diffs = ["easy", "medium", "hard"];
+            const chosenDiff = diffs[Math.floor(Math.random() * diffs.length)];
+            if (chosenDiff === "easy") {
+              difficultyInstruction = `Ensure the clinical vignette is straightforward, matching clear and basic diagnostic criteria for the target disorder. The 4 options should be distinct, clear diagnoses from different chapters, making identification easy and focused solely on core DSM-5 diagnostic criteria.`;
+            } else if (chosenDiff === "medium") {
+              difficultyInstruction = `Ensure the clinical vignette includes realistic specifiers (such as severity level, mild/moderate/severe, or specifiers like 'with seasonal pattern'). The 4 options must include similar disorders or different specifiers of the same diagnosis to challenge the user's precision.`;
+            } else {
+              difficultyInstruction = `Create a complex, multi-layered clinical presentation with co-morbidities or overlapping symptoms, requiring a highly challenging differential diagnosis. The 4 options should represent subtle differential choices.`;
+            }
+          }
+
+          const promptText = `Generate a highly realistic multiple-choice clinical board exam vignette for the DSM-5 category: "${focusArea}".
+The patient should be ${rAge} presenting in ${rEnv} with ${rQual}.
+${difficultyInstruction}
+Ensure the explanation contains high-yield criteria mapping for the DSM-5 according to the style requested.
+
+You MUST respond strictly with a valid JSON object matching this schema structure:
+{
+  "category": "The specific DSM-5 chapter or disorder title.",
+  "vignette": "The full, rich clinical vignette text including presentation, history, symptoms, and duration.",
+  "options": ["Option A", "Option B", "Option C", "Option D"],
+  "correctIndex": 0,
+  "explanation": "A detailed breakdown explaining why the correct option fits the criteria and why other distractors are less appropriate."
+}`;
+
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${customKey.trim()}`;
+          const directRes = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: promptText }] }],
+              generationConfig: {
+                responseMimeType: "application/json",
+                temperature: 0.85
+              },
+              systemInstruction: { parts: [{ text: systemPersona }] }
+            })
+          });
+
+          if (!directRes.ok) throw new Error("Direct Gemini REST call failed: status " + directRes.status);
+          const rawResult = await directRes.json();
+          const responseText = rawResult.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!responseText) throw new Error("Empty response text from direct Gemini REST API");
+          
+          const parsedData = JSON.parse(responseText);
+          setCaseData(parsedData);
+          setApiState("connected");
+        } catch (clientErr) {
+          console.error("Direct browser-to-Gemini REST query failed:", clientErr);
+          setApiState("failed");
+          fallbackToLocalQuestion(focusArea);
+        }
+      } else {
+        setApiState("failed");
+        fallbackToLocalQuestion(focusArea);
+      }
     } finally {
       setIsCaseLoading(false);
     }
